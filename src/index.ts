@@ -985,6 +985,11 @@ const config: OxlintConfig = defineConfig({
     // the importers keeps the obsolete path alive next to its replacement.
     // Warn, not error: a published library can owe its users one.
     "awesomeness/no-compat-shims": "warn",
+    // A bidi control reorders what a reviewer sees and a zero-width character
+    // hides in an identifier or a string, so the code that runs differs from
+    // the code that was read. Warn, not error: text in a script that needs
+    // one should say so with an escape, and that edit takes a release.
+    "awesomeness/no-invisible-unicode": "warn",
     // A comment that labels, sequences, restates or dates the code goes stale
     // while the code stays right. Warn, not error: the match is a heuristic.
     "awesomeness/no-narrative-comments": "warn",

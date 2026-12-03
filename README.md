@@ -4,7 +4,7 @@ Opinionated Oxlint config for software houses that want all their apps to feel t
 
 <!-- summary:start -->
 
-All five oxlint rule categories at `error`, plus **564 rules** enabled by name, across **17 plugins**.
+All five oxlint rule categories at `error`, plus **565 rules** enabled by name, across **17 plugins**.
 
 <!-- summary:end -->
 
@@ -8132,6 +8132,19 @@ export { payoutClient } from "@repo/wallet-client/bank";
 
 // good
 export { createClient };
+```
+
+### awesomeness/no-invisible-unicode
+
+Disallow characters that do not show, or that reorder the text around them, anywhere in a file: bidi controls (U+202A to U+202E, U+2066 to U+2069, U+200E, U+200F, U+061C), zero-width and joiner characters (U+200B, U+200C, U+200D, U+2060, U+FEFF, U+180E, U+00AD), invisible operators (U+2061 to U+2064), deprecated format characters (U+206A to U+206F), the tag block (U+E0000 to U+E007F) and variation selectors (U+FE00 to U+FE0F, U+E0100 to U+E01EF). Each line gets one report that names its code points. Left alone: a byte order mark that opens the file, a joiner between two emoji, a joiner or non-joiner between letters of Arabic or an Indic script, a variation selector directly after an emoji, a non-ASCII symbol or a Han ideograph, a keycap, and a flag built from tag characters. A zero width space or a byte order mark in a comment or between tokens is left to `no-irregular-whitespace`, which already reports it there. There is no autofix, since deleting the character can change a string at runtime. Severity: `warn`. A bidi control reorders what a reviewer sees and a zero-width character hides in an identifier or a string, so the code that runs differs from the code that was read. Warn, not error: text in a script that needs one should say so with an escape, and that edit takes a release.
+
+```ts
+// bad: a raw U+FEFF sits between the quotes, and nothing shows it
+const BOM = "";
+
+// good
+const BOM = "\uFEFF";
+const label = "pay\u{200B}ment";
 ```
 
 ### awesomeness/no-narrative-comments

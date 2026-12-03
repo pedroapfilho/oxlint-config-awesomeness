@@ -8,6 +8,7 @@ import {
   requireShortcutFormatRule,
 } from "./comment-rules.js";
 import { groupRuns, isExempt, proseLines, startsLicenseHeader } from "./comment-runs.js";
+import { noInvisibleUnicodeRule } from "./invisible-unicode.js";
 import { noSilentCatchRule } from "./silent-catch.js";
 import { noUndeclaredImportRule } from "./undeclared-import.js";
 
@@ -84,6 +85,7 @@ const awesomenessPlugin = definePlugin({
     "no-async-array-callback": noAsyncArrayCallbackRule,
     "no-class-assertions-in-tests": noClassAssertionsInTestsRule,
     "no-compat-shims": noCompatShimsRule,
+    "no-invisible-unicode": noInvisibleUnicodeRule,
     "no-narrative-comments": noNarrativeCommentsRule,
     "no-novel-comments": noNovelCommentsRule,
     "no-silent-catch": noSilentCatchRule,
