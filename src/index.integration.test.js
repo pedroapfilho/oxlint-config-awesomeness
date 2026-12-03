@@ -194,6 +194,48 @@ test("renders", () => {
     ]);
   });
 
+  const SWALLOWED = `export const load = async (items) => {
+  items.forEach(async (item) => {
+    await item.save();
+  });
+
+  try {
+    return await items[0].read();
+  } catch {
+    return null;
+  }
+};
+`;
+
+  it("warns on async callbacks, silent catches, undeclared imports and hidden characters", () => {
+    writeFileSync(join(cwd, "package.json"), JSON.stringify({ name: "fixture" }));
+
+    const diagnostics = lint({
+      "hidden.js": `import chunk from "lodash";
+
+export const label = "pay\u200Bment";
+
+export { chunk };
+`,
+      "swallowed.js": SWALLOWED,
+    });
+
+    expect(firstParty(diagnostics)).toEqual([
+      { code: "awesomeness(no-async-array-callback)", filename: "swallowed.js" },
+      { code: "awesomeness(no-invisible-unicode)", filename: "hidden.js" },
+      { code: "awesomeness(no-silent-catch)", filename: "swallowed.js" },
+      { code: "awesomeness(no-undeclared-import)", filename: "hidden.js" },
+    ]);
+  });
+
+  it("leaves a silent catch alone in test files and still checks async callbacks there", () => {
+    const diagnostics = lint({ "swallowed.test.js": SWALLOWED });
+
+    expect(firstParty(diagnostics)).toEqual([
+      { code: "awesomeness(no-async-array-callback)", filename: "swallowed.test.js" },
+    ]);
+  });
+
   it("checks class assertions in test files only", () => {
     const diagnostics = lint({
       "__tests__/sample.jsx": ASSERTION,
