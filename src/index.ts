@@ -992,6 +992,11 @@ const config: OxlintConfig = defineConfig({
     // read as success to the caller. Warn, not error: a best-effort call is a
     // real thing, and the rule cannot tell one from a swallowed bug.
     "awesomeness/no-silent-catch": "warn",
+    // A package the nearest `package.json` does not declare resolves only
+    // because another workspace package hoists it, and breaks on an isolated
+    // install. Warn, not error: an alias a bundler defines outside tsconfig
+    // looks the same.
+    "awesomeness/no-undeclared-import": "warn",
     // shortcut: warn while the managed repos still carry unexplained directives, promote to error once they are clean.
     "awesomeness/require-disable-reason": "warn",
     // An unfinished path with no stated limit and no upgrade condition never

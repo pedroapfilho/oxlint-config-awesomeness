@@ -4,7 +4,7 @@ Opinionated Oxlint config for software houses that want all their apps to feel t
 
 <!-- summary:start -->
 
-All five oxlint rule categories at `error`, plus **563 rules** enabled by name, across **17 plugins**.
+All five oxlint rule categories at `error`, plus **564 rules** enabled by name, across **17 plugins**.
 
 <!-- summary:end -->
 
@@ -8209,6 +8209,23 @@ try {
 }
 
 const body: unknown = await response.json().catch(() => null);
+```
+
+### awesomeness/no-undeclared-import
+
+Disallow importing a package that the nearest `package.json` does not list under `dependencies`, `devDependencies`, `peerDependencies` or `optionalDependencies`. It checks `import`, `export … from`, `import()` and `require()` with a string, `import x = require()` and `import("x")` types, and takes the package name from the specifier (`@scope/pkg/sub` is `@scope/pkg`). The nearest manifest decides alone: a package only the workspace root declares is reported in an app or a package below it, and a root-level file answers to the root manifest. A `package.json` with no `name` and no dependencies, such as one that only sets `"type"`, is skipped. Any version counts, `workspace:*` and `catalog:` included, and so does the package's own name. Never reported, because they are not packages: relative and absolute paths, `#imports`, Node builtins with or without `node:`, `bun`, any `scheme:` specifier (`bun:test`, `cloudflare:workers`, `virtual:…`, `astro:content`), a specifier that cannot be a package name (`@/x`, `~/x`, `$lib/x`), a tsconfig `paths` alias and a bare path under `baseUrl`. The tsconfig is the nearest `tsconfig*.json` or `jsconfig*.json`, read through comments, trailing commas and relative `extends`. A type-only import, or any import in a `.d.ts` file, is also satisfied by `@types/<name>`; a value import is not. Nothing is resolved or installed: the rule reads manifests and caches them per directory. Severity: `warn`. A package the nearest `package.json` does not declare resolves only because another workspace package hoists it, and breaks on an isolated install. Warn, not error: an alias a bundler defines outside tsconfig looks the same.
+
+```ts
+// packages/ui/package.json declares react; tsdown is only in the root package.json
+
+// bad
+import { defineConfig } from "tsdown";
+import { createRoot } from "react-dom/client";
+
+// good
+import { useState } from "react";
+import type { Node } from "estree"; // @types/estree is declared
+import { Button } from "@/components/button";
 ```
 
 ### awesomeness/require-disable-reason
