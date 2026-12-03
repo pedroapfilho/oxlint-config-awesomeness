@@ -4,7 +4,7 @@ Opinionated Oxlint config for software houses that want all their apps to feel t
 
 <!-- summary:start -->
 
-All five oxlint rule categories at `error`, plus **562 rules** enabled by name, across **17 plugins**.
+All five oxlint rule categories at `error`, plus **563 rules** enabled by name, across **17 plugins**.
 
 <!-- summary:end -->
 
@@ -288,6 +288,7 @@ The config includes smart overrides so strict rules don't create noise in files 
   - `node/no-sync` is off: Fixtures read files from disk; sync fs keeps setup readable.
   - `require-unicode-regexp` is off: Throwaway matching in assertions does not need the `v` flag.
   - `no-empty` is off: Empty test stubs are valid placeholders.
+  - `awesomeness/no-silent-catch` is off: A test provokes a rejection to assert on what follows it, so the swallowed error is the stimulus and not a hidden failure.
   - `no-empty-function` is off: Empty mock implementations are common.
   - `no-use-before-define` is off: Test helpers are often defined after the `describe` that uses them.
   - Also off: `@typescript-eslint/no-unsafe-argument`, `@typescript-eslint/no-unsafe-assignment`, `@typescript-eslint/no-unsafe-call`, `@typescript-eslint/no-unsafe-member-access`, `@typescript-eslint/no-unsafe-return`, `@typescript-eslint/no-unsafe-type-assertion`, `anti-slop/no-chained-type-assertions`, `anti-slop/no-known-value-widening`, `anti-slop/no-unknown-type-aliases`, `anti-slop/no-unsafe-dictionary-type`, `anti-slop/no-widen-then-assert`, `anti-slop/require-safety-comment-for-type-assertion`, `react/error-boundaries`, `react/globals`, `react/immutability`, `react/incompatible-library`, `react/preserve-manual-memoization`, `react/purity`, `react/refs`, `react/set-state-in-effect`, `react/set-state-in-render`, `react/static-components`, `react/unsupported-syntax`, `react/use-memo`, `react/void-use-memo`, `vitest/no-conditional-expect`, `vitest/no-conditional-in-test`, `vitest/no-standalone-expect`, `vitest/require-mock-type-parameters`, `vitest/warn-todo`, `vitest/consistent-test-filename`, `vitest/consistent-test-it`, `vitest/max-expects`, `vitest/no-hooks`, `vitest/no-import-node-test`, `vitest/no-importing-vitest-globals`, `vitest/padding-around-after-all-blocks`, `vitest/padding-around-test-blocks`, `vitest/prefer-called-exactly-once-with`, `vitest/prefer-called-once`, `vitest/prefer-called-times`, `vitest/prefer-called-with`, `vitest/prefer-describe-function-title`, `vitest/prefer-each`, `vitest/prefer-equality-matcher`, `vitest/prefer-expect-assertions`, `vitest/prefer-expect-resolves`, `vitest/prefer-expect-type-of`, `vitest/prefer-hooks-in-order`, `vitest/prefer-hooks-on-top`, `vitest/prefer-import-in-mock`, `vitest/prefer-importing-vitest-globals`, `vitest/prefer-lowercase-title`, `vitest/prefer-mock-promise-shorthand`, `vitest/prefer-mock-return-shorthand`, `vitest/prefer-spy-on`, `vitest/prefer-strict-boolean-matchers`, `vitest/prefer-strict-equal`, `vitest/prefer-to-be`, `vitest/prefer-to-be-falsy`, `vitest/prefer-to-be-truthy`, `vitest/prefer-to-contain`, `vitest/prefer-to-have-been-called-times`, `vitest/prefer-to-have-length`, `vitest/require-hook`, `vitest/require-top-level-describe`, `max-nested-callbacks`.
@@ -8176,6 +8177,38 @@ const activeEmails = (users: Array<User>) => dedupe(sortedEmails(users));
 // good
 // Dedupe AFTER lowercasing: the upstream CRM exports mixed-case duplicates.
 const activeEmails = (users: Array<User>) => dedupe(sortedEmails(users));
+```
+
+### awesomeness/no-silent-catch
+
+Disallow a `catch` clause or a `.catch()` handler that swallows the error. Three shapes are reported: a body that does nothing (a comment that only says `ignore` or `no-op`, `void 0`, `void error`, a bare `return` or `continue`, or `.catch(() => {})`), a body that only calls `console`, `log` or a `logger`, and a body that returns a placeholder (`null`, `undefined`, a literal, `[]`, `{}`), with or without a comment. A body that throws, calls any other function, assigns, or returns a named value or the error is not reported. Also left alone: an empty catch with no comment, which `no-empty` reports; an empty catch, a bare `return` or a `continue` whose comment gives the reason; any catch with a `shortcut:` comment inside; a `try` that awaits nothing and calls a parser, a decoder or web storage (`JSON.parse`, `new URL`, `decodeURIComponent`, `parse*`, `decode*`, `localStorage`, `getItem`); a `try` that ends by returning one literal while the catch returns another (`return true` and `return false`), and `.then(() => true).catch(() => false)`; and `.catch` directly on `.json()`, `.text()` or `.formData()`. Off in test files. Severity: `warn`. A catch that is empty, only logs or returns a placeholder makes a failure read as success to the caller. Warn, not error: a best-effort call is a real thing, and the rule cannot tell one from a swallowed bug.
+
+```ts
+// bad
+try {
+  return await loadUser(id);
+} catch (error) {
+  console.error(error);
+
+  return null;
+}
+
+await sendReceipt(order).catch(() => undefined);
+
+// good
+try {
+  return await loadUser(id);
+} catch (error) {
+  throw new Error(`User ${id} did not load.`, { cause: error });
+}
+
+try {
+  await navigator.share({ url });
+} catch {
+  // Cancelled or refused: the copy button stays right there.
+}
+
+const body: unknown = await response.json().catch(() => null);
 ```
 
 ### awesomeness/require-disable-reason

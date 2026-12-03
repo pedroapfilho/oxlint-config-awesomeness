@@ -340,6 +340,9 @@ const config: OxlintConfig = defineConfig({
         "require-unicode-regexp": "off",
         // Empty test stubs are valid placeholders.
         "no-empty": "off",
+        // A test provokes a rejection to assert on what follows it, so the
+        // swallowed error is the stimulus and not a hidden failure.
+        "awesomeness/no-silent-catch": "off",
         // Empty mock implementations are common.
         "no-empty-function": "off",
         // Test helpers are often defined after the `describe` that uses them.
@@ -985,6 +988,10 @@ const config: OxlintConfig = defineConfig({
     // A comment that labels, sequences, restates or dates the code goes stale
     // while the code stays right. Warn, not error: the match is a heuristic.
     "awesomeness/no-narrative-comments": "warn",
+    // A catch that is empty, only logs or returns a placeholder makes a failure
+    // read as success to the caller. Warn, not error: a best-effort call is a
+    // real thing, and the rule cannot tell one from a swallowed bug.
+    "awesomeness/no-silent-catch": "warn",
     // shortcut: warn while the managed repos still carry unexplained directives, promote to error once they are clean.
     "awesomeness/require-disable-reason": "warn",
     // An unfinished path with no stated limit and no upgrade condition never

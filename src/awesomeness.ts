@@ -8,6 +8,7 @@ import {
   requireShortcutFormatRule,
 } from "./comment-rules.js";
 import { groupRuns, isExempt, proseLines, startsLicenseHeader } from "./comment-runs.js";
+import { noSilentCatchRule } from "./silent-catch.js";
 
 const MAX_LINES = 5;
 
@@ -84,6 +85,7 @@ const awesomenessPlugin = definePlugin({
     "no-compat-shims": noCompatShimsRule,
     "no-narrative-comments": noNarrativeCommentsRule,
     "no-novel-comments": noNovelCommentsRule,
+    "no-silent-catch": noSilentCatchRule,
     "require-disable-reason": requireDisableReasonRule,
     "require-shortcut-format": requireShortcutFormatRule,
   },
