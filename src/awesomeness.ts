@@ -1,5 +1,6 @@
 import { definePlugin, defineRule } from "@oxlint/plugins";
 
+import { noAsyncArrayCallbackRule } from "./async-array-callback.js";
 import { noClassAssertionsInTestsRule } from "./class-assertions.js";
 import {
   noCompatShimsRule,
@@ -78,6 +79,7 @@ const requireDisableReasonRule = defineRule({
 const awesomenessPlugin = definePlugin({
   meta: { name: "awesomeness" },
   rules: {
+    "no-async-array-callback": noAsyncArrayCallbackRule,
     "no-class-assertions-in-tests": noClassAssertionsInTestsRule,
     "no-compat-shims": noCompatShimsRule,
     "no-narrative-comments": noNarrativeCommentsRule,

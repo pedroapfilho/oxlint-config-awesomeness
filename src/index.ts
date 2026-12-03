@@ -971,6 +971,11 @@ const config: OxlintConfig = defineConfig({
     // behavior, e2e helper contracts). Blocking a build on prose is the wrong
     // trade; the warning still surfaces every one of them.
     "awesomeness/no-novel-comments": "warn",
+    // An array method does not await its callback: `forEach` drops the promise,
+    // `filter` and `some` read it as true, and a `map` outside `Promise.all`
+    // leaves every rejection unhandled. Warn, not error: the receiver's type
+    // is unknown, so a stream's `map` is reported too.
+    "awesomeness/no-async-array-callback": "warn",
     // Only test files assert on rendered output; the test override turns it on.
     "awesomeness/no-class-assertions-in-tests": "off",
     // A deprecated symbol, an alias for a renamed one or a re-export that spares

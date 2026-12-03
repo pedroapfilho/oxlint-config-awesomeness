@@ -4,7 +4,7 @@ Opinionated Oxlint config for software houses that want all their apps to feel t
 
 <!-- summary:start -->
 
-All five oxlint rule categories at `error`, plus **561 rules** enabled by name, across **17 plugins**.
+All five oxlint rule categories at `error`, plus **562 rules** enabled by name, across **17 plugins**.
 
 <!-- summary:end -->
 
@@ -8079,6 +8079,28 @@ const userId = value as UserId;
 ## Awesomeness Rules
 
 First-party rules that ship with this config.
+
+### awesomeness/no-async-array-callback
+
+Disallow an `async` function as the callback of an array method that does not await it. `forEach` is always reported, and so are `filter`, `some`, `every`, `find`, `findIndex`, `findLast`, `findLastIndex`, `flatMap`, `sort` and `toSorted`. `reduce` and `reduceRight` are reported unless the callback awaits its accumulator, which is how a reduce runs promises in sequence. `map` is reported unless its promises are collected: the call sits inside the arguments of `Promise.all`, `Promise.allSettled`, `Promise.any` or `Promise.race` (directly, spread into the array, at the end of a chain, or returned from a synchronous `flatMap` callback), it is what `for await` iterates, or it is assigned to a variable that one of those takes. A `map` that is returned or passed to any other function is reported. The rule runs without types, so it matches the method name on any receiver. It applies in test files too. Severity: `warn`. An array method does not await its callback: `forEach` drops the promise, `filter` and `some` read it as true, and a `map` outside `Promise.all` leaves every rejection unhandled. Warn, not error: the receiver's type is unknown, so a stream's `map` is reported too.
+
+```ts
+// bad
+items.forEach(async (item) => {
+  await save(item);
+});
+
+const visible = items.filter(async (item) => canSee(item));
+
+items.map(async (item) => save(item));
+
+// good
+for (const item of items) {
+  await save(item);
+}
+
+const saved = await Promise.all(items.map(async (item) => save(item)));
+```
 
 ### awesomeness/no-class-assertions-in-tests
 
