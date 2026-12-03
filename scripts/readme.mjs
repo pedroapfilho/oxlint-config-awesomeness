@@ -108,8 +108,10 @@ const modelOf = ({ config, readme, source }) => {
   const jsPlugins = new Set(config.jsPlugins.map(({ name }) => name));
   const isNative = (name) => !jsPlugins.has(prefixOf(name));
 
-  const rootRules = (native) =>
-    Object.fromEntries(Object.entries(config.rules).filter(([name]) => isNative(name) === native));
+  const rulesIn = (rules, native) =>
+    Object.fromEntries(Object.entries(rules).filter(([name]) => isNative(name) === native));
+
+  const rootRules = (native) => rulesIn(config.rules, native);
 
   const plugins = [
     ...config.plugins,
@@ -144,7 +146,7 @@ const modelOf = ({ config, readme, source }) => {
       options: config.options,
       overrides: config.overrides.map(({ files, rules }) => ({
         files,
-        rules: Object.fromEntries(Object.entries(rules).filter(([name]) => isNative(name))),
+        rules: rulesIn(rules, true),
       })),
       plugins: [...config.plugins, ...added],
       rules: rootRules(true),
@@ -173,6 +175,7 @@ const modelOf = ({ config, readme, source }) => {
       settings: new Map([
         ...rootSettings(override.plugins === undefined ? printed : resolve(override.plugins)),
         ...settingsOf(printed.overrides[position].rules),
+        ...settingsOf(rulesIn(override.rules, false)),
       ]),
     })),
   ];

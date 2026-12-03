@@ -309,6 +309,11 @@ const config: OxlintConfig = defineConfig({
           },
         ],
         "vitest/require-awaited-expect-poll": "error",
+        // A class token is styling: the assertion breaks on a restyle and passes
+        // on broken behaviour. Allowed where the class is the behaviour: `print:*`,
+        // `motion-reduce:*`, `sr-only`, `ph-no-capture`, a class on `<html>` or
+        // `<body>`, and a class the test passed in itself.
+        "awesomeness/no-class-assertions-in-tests": "warn",
         // A bare `toThrow()` passes on any error, including the `TypeError` a
         // typo throws. Warn, not error: 136 existing assertions across the fleet.
         "vitest/require-to-throw-message": "warn",
@@ -335,6 +340,9 @@ const config: OxlintConfig = defineConfig({
         "require-unicode-regexp": "off",
         // Empty test stubs are valid placeholders.
         "no-empty": "off",
+        // A test provokes a rejection to assert on what follows it, so the
+        // swallowed error is the stimulus and not a hidden failure.
+        "awesomeness/no-silent-catch": "off",
         // Empty mock implementations are common.
         "no-empty-function": "off",
         // Test helpers are often defined after the `describe` that uses them.
@@ -966,8 +974,39 @@ const config: OxlintConfig = defineConfig({
     // behavior, e2e helper contracts). Blocking a build on prose is the wrong
     // trade; the warning still surfaces every one of them.
     "awesomeness/no-novel-comments": "warn",
+    // An array method does not await its callback: `forEach` drops the promise,
+    // `filter` and `some` read it as true, and a `map` outside `Promise.all`
+    // leaves every rejection unhandled. Warn, not error: the receiver's type
+    // is unknown, so a stream's `map` is reported too.
+    "awesomeness/no-async-array-callback": "warn",
+    // Only test files assert on rendered output; the test override turns it on.
+    "awesomeness/no-class-assertions-in-tests": "off",
+    // A deprecated symbol, an alias for a renamed one or a re-export that spares
+    // the importers keeps the obsolete path alive next to its replacement.
+    // Warn, not error: a published library can owe its users one.
+    "awesomeness/no-compat-shims": "warn",
+    // A bidi control reorders what a reviewer sees and a zero-width character
+    // hides in an identifier or a string, so the code that runs differs from
+    // the code that was read. Warn, not error: text in a script that needs
+    // one should say so with an escape, and that edit takes a release.
+    "awesomeness/no-invisible-unicode": "warn",
+    // A comment that labels, sequences, restates or dates the code goes stale
+    // while the code stays right. Warn, not error: the match is a heuristic.
+    "awesomeness/no-narrative-comments": "warn",
+    // A catch that is empty, only logs or returns a placeholder makes a failure
+    // read as success to the caller. Warn, not error: a best-effort call is a
+    // real thing, and the rule cannot tell one from a swallowed bug.
+    "awesomeness/no-silent-catch": "warn",
+    // A package the nearest `package.json` does not declare resolves only
+    // because another workspace package hoists it, and breaks on an isolated
+    // install. Warn, not error: an alias a bundler defines outside tsconfig
+    // looks the same.
+    "awesomeness/no-undeclared-import": "warn",
     // shortcut: warn while the managed repos still carry unexplained directives, promote to error once they are clean.
     "awesomeness/require-disable-reason": "warn",
+    // An unfinished path with no stated limit and no upgrade condition never
+    // gets finished. Warn, not error: the match is a heuristic.
+    "awesomeness/require-shortcut-format": "warn",
 
     // React Doctor (react-doctor): original diagnostic rules at upstream severities
     // (warn = advisory, error = definite bug), for the stack the fleet ships
