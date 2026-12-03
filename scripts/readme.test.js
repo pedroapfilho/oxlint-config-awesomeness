@@ -21,10 +21,14 @@ const config = defineConfig({
         // The reporter reads stdout.
         "no-console": "off",
         "no-alert": "off",
+        // Warn where tests assert.
+        "awesomeness/rule-b": "warn",
       },
     },
   ],
   rules: {
+    // Tests alone assert.
+    "awesomeness/rule-b": "off",
     // A heading for the source alone.
 
     // Warn while the fleet catches up.
@@ -45,13 +49,14 @@ const config = {
     {
       files: ["**/*.test.*"],
       plugins: ["vitest"],
-      rules: { "no-alert": "off", "no-console": "off" },
+      rules: { "awesomeness/rule-b": "warn", "no-alert": "off", "no-console": "off" },
     },
   ],
   plugins: ["typescript"],
   rules: {
     "@typescript-eslint/no-explicit-any": "error",
     "awesomeness/rule-a": "warn",
+    "awesomeness/rule-b": "off",
     "no-bitwise": "off",
     "one-var": "off",
   },
@@ -129,6 +134,7 @@ describe("pnpm readme", () => {
     expect(generated).toContain(
       [
         "- `**/*.test.*`: Tests print what they find. Adds the `vitest` plugin.",
+        '  - `awesomeness/rule-b` is `"warn"`: Warn where tests assert.',
         "  - `no-console` is off: The reporter reads stdout.",
         "  - Also off: `no-alert`.",
       ].join("\n"),
@@ -137,7 +143,7 @@ describe("pnpm readme", () => {
 
   it("gives each rule that is off its reason, through a spread family too", () => {
     expect(generated).toContain(
-      "- `no-bitwise`: Bit masks are how the flags are stored.\n- `one-var`: The formatter owns declarations.",
+      "- `awesomeness/rule-b`: Tests alone assert.\n- `no-bitwise`: Bit masks are how the flags are stored.\n- `one-var`: The formatter owns declarations.",
     );
   });
 
@@ -170,6 +176,12 @@ describe("pnpm readme", () => {
 
   it("adds a rule that only an override's plugin runs", () => {
     expect(generated).toMatch(/^### vitest\/\S+\n\n\[oxlint documentation\]/mv);
+  });
+
+  it("adds a JS-plugin rule that only an override turns on, with the override's reason", () => {
+    expect(generated).toContain(
+      "### awesomeness/rule-b\n\nSeverity: `warn`. Warn where tests assert.\n",
+    );
   });
 
   it("changes nothing when run on its own output", () => {

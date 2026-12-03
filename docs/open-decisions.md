@@ -106,6 +106,71 @@ No managed repo suppresses either rule inline.
 
 **Afterwards.** The `shortcut:` comment goes, and so do two "Warn, not error" notes in the README, which `pnpm readme` rewrites.
 
+## The four 5.2.0 rules warn
+
+**Today.** `awesomeness/no-narrative-comments`, `awesomeness/no-compat-shims`, `awesomeness/require-shortcut-format` and `awesomeness/no-class-assertions-in-tests` are `warn`. On 2026-12-03 they reported 142 warnings on the default branches of the 31 managed repos, 118 of them in accon: 96 class assertions, 40 narrative comments, 4 compatibility comments and 2 stopgaps.
+
+**Why it is open.** Three of the four match prose, so each can be wrong about a comment. As errors they fail the lint of every repo that still has one.
+
+**Options.**
+
+1. Promote a rule once its count across the consumers is zero and it has gone a release without a reported false positive. Recommended for `no-class-assertions-in-tests`, which reads the syntax tree and not prose.
+2. Keep the three comment rules at `warn` for good, as `no-novel-comments` is, and write that reason in `src/index.ts`. Recommended.
+3. Promote all four in 5.3.0 and let each consumer clean up in its bump PR.
+
+**Check first.** The count in each consumer:
+
+```sh
+pnpm exec oxlint . --format=json | jq '[.diagnostics[].code] | map(select(test("no-narrative-comments|no-compat-shims|require-shortcut-format|no-class-assertions-in-tests"))) | group_by(.) | map({(.[0]): length}) | add'
+```
+
+**Afterwards.** A promoted rule loses its "Warn, not error" sentence in `src/index.ts`, and `pnpm readme` rewrites its section.
+
+## Dated decision notes are not narrative comments
+
+**Today.** `awesomeness/no-narrative-comments` reports change history by its wording (`previously`, `used to … now`, `moved from`, `ported from`). It does not report a comment for carrying a date. The managed repos hold 341 comments with one, 281 of them in yvia, and nearly all cite where a rule came from: `// Tom, 27/10/2026: Connect has to add options a local search lacks.`
+
+**Why it is open.** The brief for the rule listed "dated study notes" as history. In the code they read as the source of a requirement, which is a reason, and reporting them would make the rule about five times as loud.
+
+**Options.**
+
+1. Leave dated notes alone. Recommended.
+2. Report a comment that opens with a date or a name and a date. yvia then owes about 280 edits or moves those citations to its decision log.
+
+**Check first.** Whether yvia wants those citations in the code. That is a call for that repo.
+
+**Afterwards.** With option 2 the rule gains one pattern and a fixture.
+
+## `hidden` is not an allowed class in test assertions
+
+**Today.** `awesomeness/no-class-assertions-in-tests` allows `print:*`, `motion-reduce:*`, `sr-only` and `ph-no-capture` by default. `hidden` and `invisible` are reported. The managed repos assert them six times: five `md:hidden` or `max-md:hidden` in accon's page chrome, which is responsive layout, and one `toHaveClass("hidden", "print:block")` in yvia, which is the screen half of a print rule.
+
+**Why it is open.** jsdom evaluates no media query, so the class is the only thing such a test can read. Allowing `hidden` by default also allows every assertion that a styled element is hidden.
+
+**Options.**
+
+1. Keep `hidden` out of the default list. A repo that wants it sets `allow`, which replaces the defaults. Recommended.
+2. Allow `hidden` only beside an allowed class in the same assertion, which clears the yvia case alone.
+
+**Check first.** Nothing.
+
+**Afterwards.** With option 2 the rule gains a branch and a fixture.
+
+## accon runs no design-system colour rule
+
+**Today.** A fifth rule, `no-raw-palette-colors`, was planned for 5.2.0 and not written. `@shadcn/lint` already reports everything it would: palette utilities on every colour prefix and hex in `fill` or `stroke` through `shadcn/no-raw-colors`, `bg-[#0B2236]` through `shadcn/no-arbitrary-values`, and hex in a `style` prop through `shadcn/no-inline-styles`. 29 of the 31 managed repos extend the `./shadcn` preset and yvia registers the plugin with the same rules, so a first-party copy would report each of those a second time. accon is the one repo that runs none of it.
+
+**Why it is open.** accon's raw colours stay unreported until it adopts the plugin, and that is a change in accon. Run over accon on 2026-12-03, the three rules reported 40 raw colours (32 are Fumadocs `fd-*` tokens in `apps/docs` that the plugin cannot see in the theme), 259 arbitrary values (33 with a hex colour) and 198 inline styles.
+
+**Options.**
+
+1. accon registers `@shadcn/lint` and turns on `shadcn/no-raw-colors` alone, then the other rules as it cleans up. Nothing changes in this package. Recommended.
+2. Ship a first-party `awesomeness/no-raw-palette-colors`, off by default, for repos without the plugin. It would be a regular expression with no knowledge of the theme, for one repo.
+
+**Check first.** That `@shadcn/lint` resolves the theme of `apps/mobile`, which runs NativeWind, and of `apps/docs`.
+
+**Afterwards.** With option 1 this entry goes and nothing is built here.
+
 ## Some overrides match no file in any managed repo
 
 **Today.** `src/index.ts` relaxes rules for a few file names. Across the 27 managed repos:

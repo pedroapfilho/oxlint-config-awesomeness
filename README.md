@@ -4,7 +4,7 @@ Opinionated Oxlint config for software houses that want all their apps to feel t
 
 <!-- summary:start -->
 
-All five oxlint rule categories at `error`, plus **558 rules** enabled by name, across **17 plugins**.
+All five oxlint rule categories at `error`, plus **561 rules** enabled by name, across **17 plugins**.
 
 <!-- summary:end -->
 
@@ -275,6 +275,7 @@ The config includes smart overrides so strict rules don't create noise in files 
   - `vitest/no-focused-tests` is off: `no-only-tests/no-only-tests` already reports `.only`, in every file.
   - `@typescript-eslint/no-unnecessary-condition` is off: Tests probe runtime shapes the types promise, so `?.` inside an assertion is how a missing value fails the test instead of crashing it.
   - `vitest/expect-expect` is `["error",{"assertFunctionNames":["**.findBy*","**.getBy*","assert","assert*","assertType","expect","expect*","expectTypeOf","findBy*","getBy*","waitFor"]}]`: A test that asserts nothing passes whatever the code does. Shared helpers (`expectInvalidLinkState`, `assertShape`), Testing Library queries that throw when nothing matches (`getBy*`, `findBy*`), and `waitFor`, which throws on timeout, count as assertions.
+  - `awesomeness/no-class-assertions-in-tests` is `"warn"`: A class token is styling: the assertion breaks on a restyle and passes on broken behaviour. Allowed where the class is the behaviour: `print:*`, `motion-reduce:*`, `sr-only`, `ph-no-capture`, a class on `<html>` or `<body>`, and a class the test passed in itself.
   - `vitest/require-to-throw-message` is `"warn"`: A bare `toThrow()` passes on any error, including the `TypeError` a typo throws. Warn, not error: 136 existing assertions across the fleet.
   - `@typescript-eslint/no-explicit-any` is off: Mocks are commonly typed `any` for speed.
   - `@typescript-eslint/no-non-null-asserted-nullish-coalescing` is off: Fixtures chain `!` + `??` for narrowing.
@@ -386,6 +387,7 @@ The five categories are enabled at `error`, and the config turns these rules off
 - `react/no-deriving-state-in-effects`: React ships it off in its own presets, and it misfires on non-React code.
 - `anti-slop/no-runtime-typeof`: Flags every `typeof` unary, including the `typeof window` SSR guards the react-doctor browser-global rules steer toward and ordinary `typeof x === "string"` narrowing. shortcut: off while upstream flags every `typeof`, turn on once it scopes the rule.
 - `anti-slop/no-unknown-parameters`: `unknown` is the correct parameter type for a parser, a type guard and a catch callback (`use-unknown-in-catch-callback-variable` autofixes to it), and upstream only exempts parameters named `cause`. As a warning it fired 328 times across the managed repos and was suppressed inline 49 times.
+- `awesomeness/no-class-assertions-in-tests`: Only test files assert on rendered output; the test override turns it on.
 - `react-doctor/async-await-in-loop`: Off, like core `no-await-in-loop`: the awaits it flags are sequential on purpose (one transaction connection, a request limiter, a hardware transport that takes one exchange at a time). Measured across the fleet it carried 58 reasoned suppressions in 9 repos.
 
 <!-- disabled:end -->
@@ -8078,6 +8080,63 @@ const userId = value as UserId;
 
 First-party rules that ship with this config.
 
+### awesomeness/no-class-assertions-in-tests
+
+Disallow assertions on class names in test files: `toHaveClass`, `toHaveAttribute("class", …)`, and `className`, `classList` or `getAttribute("class")` read inside `expect`. A class the test passed to the component itself, a class on `<html>` or `<body>`, and the `allow` patterns are exempt. `allow` replaces the default list: `print:.*`, `(?:.+:)?sr-only`, `motion-(?:reduce|safe):.*`, `ph-no-capture`. Severity: `warn`. A class token is styling: the assertion breaks on a restyle and passes on broken behaviour. Allowed where the class is the behaviour: `print:*`, `motion-reduce:*`, `sr-only`, `ph-no-capture`, a class on `<html>` or `<body>`, and a class the test passed in itself.
+
+```tsx
+// bad
+expect(screen.getByText("Declined")).toHaveClass("text-destructive");
+expect(dialog.classList.contains("max-w-sm")).toBe(false);
+
+// good
+expect(screen.getByRole("alert")).toHaveTextContent("Declined");
+expect(screen.getByRole("dialog")).toHaveAccessibleName("Photo gallery");
+expect(footer).toHaveClass("print:table-footer-group");
+```
+
+### awesomeness/no-compat-shims
+
+Disallow backward-compatibility layers: a `@deprecated` JSDoc tag, a comment that marks a compatibility path (backward compatibility, a legacy alias or export, an old name, a re-export that keeps importers unchanged), and an exported alias of a renamed symbol whose comment says so. An export with no such comment is not reported. A `shortcut:` comment is exempt. Severity: `warn`. A deprecated symbol, an alias for a renamed one or a re-export that spares the importers keeps the obsolete path alive next to its replacement. Warn, not error: a published library can owe its users one.
+
+```ts
+// bad
+/** @deprecated Use createClient. */
+export const makeClient = createClient;
+
+// Re-exported here so the web importers stay unchanged.
+export { payoutClient } from "@repo/wallet-client/bank";
+
+// good
+export { createClient };
+```
+
+### awesomeness/no-narrative-comments
+
+Disallow comments that narrate the code instead of explaining it: a short capitalised label alone in a JSX expression (`{/* Hero */}`), a step marker above a statement (`// 1.`, `// Step 2`, `// First,`, `// Then`), a comment made of the next line's own identifiers, and change history (`previously`, `used to … now`, `moved from`, `ported from`, `changed in PR`). A comment that gives a reason, JSDoc blocks, license headers, lint directives and `shortcut:` comments are exempt. Severity: `warn`. A comment that labels, sequences, restates or dates the code goes stale while the code stays right. Warn, not error: the match is a heuristic.
+
+```tsx
+// bad
+// 1. Fetch the user
+const user = getUser();
+
+// A typo used to coerce to 1; it now fails parsing.
+const hops = parseHops(env);
+
+{
+  /* Hero */
+}
+<section>…</section>;
+
+// good
+const user = getUser();
+
+// A typo fails parsing, so the process cannot boot trusting the wrong hop.
+const hops = parseHops(env);
+
+<Hero />;
+```
+
 ### awesomeness/no-novel-comments
 
 Disallow block comments or contiguous runs of line comments longer than 5 lines. Directive comments (`eslint-`, `oxlint-`, `@ts-`, and similar) and license headers are exempt. Severity: `warn`. Comments longer than 5 lines narrate instead of inform. Warn, not error: length is a proxy for narration, and after a comment sweep the long survivors are the load-bearing ones (external-system behavior, e2e helper contracts). Blocking a build on prose is the wrong trade; the warning still surfaces every one of them.
@@ -8109,6 +8168,23 @@ console.log(report);
 // good
 // oxlint-disable-next-line no-console -- the CLI prints its report to stdout
 console.log(report);
+```
+
+### awesomeness/require-shortcut-format
+
+Require a stopgap comment to be written as `shortcut: <the limit>, <when to upgrade>`. Reports stopgap wording outside that form (`for now`, `temporary fix`, `workaround`, `hack`, `quick fix`, `stopgap`, `placeholder implementation`, `until the migration lands`) and a `shortcut:` comment with no upgrade condition after a comma or semicolon. Complements `no-warning-comments`, which bans `todo` and `fixme`. Severity: `warn`. An unfinished path with no stated limit and no upgrade condition never gets finished. Warn, not error: the match is a heuristic.
+
+```ts
+// bad
+// Hardcoded for now.
+const PAGE_SIZE = 20;
+
+// shortcut: one request per row
+const rows = await Promise.all(visible.map(load));
+
+// good
+// shortcut: one request per row on screen (20 at most), batch them when the page size grows.
+const rows = await Promise.all(visible.map(load));
 ```
 
 ## React Doctor Rules

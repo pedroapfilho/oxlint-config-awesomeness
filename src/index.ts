@@ -309,6 +309,11 @@ const config: OxlintConfig = defineConfig({
           },
         ],
         "vitest/require-awaited-expect-poll": "error",
+        // A class token is styling: the assertion breaks on a restyle and passes
+        // on broken behaviour. Allowed where the class is the behaviour: `print:*`,
+        // `motion-reduce:*`, `sr-only`, `ph-no-capture`, a class on `<html>` or
+        // `<body>`, and a class the test passed in itself.
+        "awesomeness/no-class-assertions-in-tests": "warn",
         // A bare `toThrow()` passes on any error, including the `TypeError` a
         // typo throws. Warn, not error: 136 existing assertions across the fleet.
         "vitest/require-to-throw-message": "warn",
@@ -966,8 +971,20 @@ const config: OxlintConfig = defineConfig({
     // behavior, e2e helper contracts). Blocking a build on prose is the wrong
     // trade; the warning still surfaces every one of them.
     "awesomeness/no-novel-comments": "warn",
+    // Only test files assert on rendered output; the test override turns it on.
+    "awesomeness/no-class-assertions-in-tests": "off",
+    // A deprecated symbol, an alias for a renamed one or a re-export that spares
+    // the importers keeps the obsolete path alive next to its replacement.
+    // Warn, not error: a published library can owe its users one.
+    "awesomeness/no-compat-shims": "warn",
+    // A comment that labels, sequences, restates or dates the code goes stale
+    // while the code stays right. Warn, not error: the match is a heuristic.
+    "awesomeness/no-narrative-comments": "warn",
     // shortcut: warn while the managed repos still carry unexplained directives, promote to error once they are clean.
     "awesomeness/require-disable-reason": "warn",
+    // An unfinished path with no stated limit and no upgrade condition never
+    // gets finished. Warn, not error: the match is a heuristic.
+    "awesomeness/require-shortcut-format": "warn",
 
     // React Doctor (react-doctor): original diagnostic rules at upstream severities
     // (warn = advisory, error = definite bug), for the stack the fleet ships

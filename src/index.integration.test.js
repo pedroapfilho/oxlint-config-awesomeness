@@ -161,6 +161,55 @@ test("does nothing", () => {});
   });
 });
 
+const firstParty = (diagnostics) =>
+  diagnostics
+    .filter(({ code }) => code.startsWith("awesomeness("))
+    .toSorted((a, b) => a.code.localeCompare(b.code));
+
+describe("First-party rules through Oxlint", () => {
+  const COMMENTS = `// 1. Fetch the user
+const user = getUser();
+
+// Kept for backward compatibility.
+const legacy = user;
+
+// Hardcoded for now.
+const limit = 5;
+
+export { legacy, limit };
+`;
+
+  const ASSERTION = `import { expect, test } from "vitest";
+
+test("renders", () => {
+  expect(document.querySelector("p")).toHaveClass("bg-red-500");
+});
+`;
+
+  it("warns on narration, compatibility layers and unmarked stopgaps in any file", () => {
+    expect(firstParty(lint({ "comments.ts": COMMENTS }))).toEqual([
+      { code: "awesomeness(no-compat-shims)", filename: "comments.ts" },
+      { code: "awesomeness(no-narrative-comments)", filename: "comments.ts" },
+      { code: "awesomeness(require-shortcut-format)", filename: "comments.ts" },
+    ]);
+  });
+
+  it("checks class assertions in test files only", () => {
+    const diagnostics = lint({
+      "__tests__/sample.jsx": ASSERTION,
+      "ordinary.jsx": ASSERTION,
+      "sample.spec.jsx": ASSERTION,
+      "sample.test.jsx": ASSERTION,
+    });
+
+    expect(
+      firstParty(diagnostics)
+        .map(({ filename }) => filename)
+        .toSorted(),
+    ).toEqual(["__tests__/sample.jsx", "sample.spec.jsx", "sample.test.jsx"]);
+  });
+});
+
 describe("Type-aware linting through Oxlint", () => {
   it("runs typed rules, compiler diagnostics and unused-directive reporting as errors", () => {
     symlinkSync(new URL("../node_modules", import.meta.url), join(cwd, "node_modules"), "junction");
