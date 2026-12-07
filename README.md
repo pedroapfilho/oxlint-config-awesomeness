@@ -139,6 +139,30 @@ export default defineConfig({
 
 `@shadcn/lint` is an optional peer dependency, so projects that skip the preset never load it. To give specific components more room, redefine `shadcn/no-restyle` with `contracts`; your setting replaces the preset's.
 
+### Interaction and motion rules
+
+React projects can also extend the interaction preset, which registers [`systomic`](https://systomic.dev) and enables 17 of its 25 rules at upstream severities: keyboard-only focus styles, hit areas, layout shift from missing skeletons, animation duration and origin, overlays that unmount before their exit animation, and numbers that change width.
+
+```
+npm install -D systomic
+```
+
+```ts
+import awesomeness from "oxlint-config-awesomeness";
+import systomic from "oxlint-config-awesomeness/systomic";
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  extends: [awesomeness, systomic],
+  settings: {
+    // Limits which packages are read for component annotations.
+    systomic: { packages: ["@acme/*"] },
+  },
+});
+```
+
+`systomic` is an optional peer dependency, so projects that skip the preset never load it. `src/systomic.ts` gives the reason for each rule the preset turns off; set one back to `warn` to opt in.
+
 ### Astro templates
 
 oxlint lints the frontmatter of an `.astro` file and never reads its template, so the shadcn preset does not see the classes written there. `lint-astro` runs the preset over every tracked `.astro` file through ESLint. It adds one rule of its own, `astro/verifiable-attributes`, which rejects a string `style` attribute and `class:list`, because the preset can check neither.
