@@ -5,6 +5,7 @@
     "@nkzw/eslint-plugin",
     "@typescript/typescript6",
     "eslint-plugin-no-only-tests",
-    "eslint-plugin-perfectionist"
+    "eslint-plugin-perfectionist",
+    "tsrs"
   ]
 }
