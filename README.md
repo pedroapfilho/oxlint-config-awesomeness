@@ -4,7 +4,7 @@ Opinionated Oxlint config for software houses that want all their apps to feel t
 
 <!-- summary:start -->
 
-All five oxlint rule categories at `error`, plus **558 rules** enabled by name, across **17 plugins**.
+All five oxlint rule categories at `error`, plus **565 rules** enabled by name, across **17 plugins**.
 
 <!-- summary:end -->
 
@@ -299,6 +299,7 @@ The config includes smart overrides so strict rules don't create noise in files 
   - `vitest/no-focused-tests` is off: `no-only-tests/no-only-tests` already reports `.only`, in every file.
   - `@typescript-eslint/no-unnecessary-condition` is off: Tests probe runtime shapes the types promise, so `?.` inside an assertion is how a missing value fails the test instead of crashing it.
   - `vitest/expect-expect` is `["error",{"assertFunctionNames":["**.findBy*","**.getBy*","assert","assert*","assertType","expect","expect*","expectTypeOf","findBy*","getBy*","waitFor"]}]`: A test that asserts nothing passes whatever the code does. Shared helpers (`expectInvalidLinkState`, `assertShape`), Testing Library queries that throw when nothing matches (`getBy*`, `findBy*`), and `waitFor`, which throws on timeout, count as assertions.
+  - `awesomeness/no-class-assertions-in-tests` is `"warn"`: A class token is styling: the assertion breaks on a restyle and passes on broken behaviour. Allowed where the class is the behaviour: `print:*`, `motion-reduce:*`, `sr-only`, `ph-no-capture`, a class on `<html>` or `<body>`, and a class the test passed in itself.
   - `vitest/require-to-throw-message` is `"warn"`: A bare `toThrow()` passes on any error, including the `TypeError` a typo throws. Warn, not error: 136 existing assertions across the fleet.
   - `@typescript-eslint/no-explicit-any` is off: Mocks are commonly typed `any` for speed.
   - `@typescript-eslint/no-non-null-asserted-nullish-coalescing` is off: Fixtures chain `!` + `??` for narrowing.
@@ -311,6 +312,7 @@ The config includes smart overrides so strict rules don't create noise in files 
   - `node/no-sync` is off: Fixtures read files from disk; sync fs keeps setup readable.
   - `require-unicode-regexp` is off: Throwaway matching in assertions does not need the `v` flag.
   - `no-empty` is off: Empty test stubs are valid placeholders.
+  - `awesomeness/no-silent-catch` is off: A test provokes a rejection to assert on what follows it, so the swallowed error is the stimulus and not a hidden failure.
   - `no-empty-function` is off: Empty mock implementations are common.
   - `no-use-before-define` is off: Test helpers are often defined after the `describe` that uses them.
   - Also off: `@typescript-eslint/no-unsafe-argument`, `@typescript-eslint/no-unsafe-assignment`, `@typescript-eslint/no-unsafe-call`, `@typescript-eslint/no-unsafe-member-access`, `@typescript-eslint/no-unsafe-return`, `@typescript-eslint/no-unsafe-type-assertion`, `anti-slop/no-chained-type-assertions`, `anti-slop/no-known-value-widening`, `anti-slop/no-unknown-type-aliases`, `anti-slop/no-unsafe-dictionary-type`, `anti-slop/no-widen-then-assert`, `anti-slop/require-safety-comment-for-type-assertion`, `react/error-boundaries`, `react/globals`, `react/immutability`, `react/incompatible-library`, `react/preserve-manual-memoization`, `react/purity`, `react/refs`, `react/set-state-in-effect`, `react/set-state-in-render`, `react/static-components`, `react/unsupported-syntax`, `react/use-memo`, `react/void-use-memo`, `vitest/no-conditional-expect`, `vitest/no-conditional-in-test`, `vitest/no-standalone-expect`, `vitest/require-mock-type-parameters`, `vitest/warn-todo`, `vitest/consistent-test-filename`, `vitest/consistent-test-it`, `vitest/max-expects`, `vitest/no-hooks`, `vitest/no-import-node-test`, `vitest/no-importing-vitest-globals`, `vitest/padding-around-after-all-blocks`, `vitest/padding-around-test-blocks`, `vitest/prefer-called-exactly-once-with`, `vitest/prefer-called-once`, `vitest/prefer-called-times`, `vitest/prefer-called-with`, `vitest/prefer-describe-function-title`, `vitest/prefer-each`, `vitest/prefer-equality-matcher`, `vitest/prefer-expect-assertions`, `vitest/prefer-expect-resolves`, `vitest/prefer-expect-type-of`, `vitest/prefer-hooks-in-order`, `vitest/prefer-hooks-on-top`, `vitest/prefer-import-in-mock`, `vitest/prefer-importing-vitest-globals`, `vitest/prefer-lowercase-title`, `vitest/prefer-mock-promise-shorthand`, `vitest/prefer-mock-return-shorthand`, `vitest/prefer-spy-on`, `vitest/prefer-strict-boolean-matchers`, `vitest/prefer-strict-equal`, `vitest/prefer-to-be`, `vitest/prefer-to-be-falsy`, `vitest/prefer-to-be-truthy`, `vitest/prefer-to-contain`, `vitest/prefer-to-have-been-called-times`, `vitest/prefer-to-have-length`, `vitest/require-hook`, `vitest/require-top-level-describe`, `max-nested-callbacks`.
@@ -410,6 +412,7 @@ The five categories are enabled at `error`, and the config turns these rules off
 - `react/no-deriving-state-in-effects`: React ships it off in its own presets, and it misfires on non-React code.
 - `anti-slop/no-runtime-typeof`: Flags every `typeof` unary, including the `typeof window` SSR guards the react-doctor browser-global rules steer toward and ordinary `typeof x === "string"` narrowing. shortcut: off while upstream flags every `typeof`, turn on once it scopes the rule.
 - `anti-slop/no-unknown-parameters`: `unknown` is the correct parameter type for a parser, a type guard and a catch callback (`use-unknown-in-catch-callback-variable` autofixes to it), and upstream only exempts parameters named `cause`. As a warning it fired 328 times across the managed repos and was suppressed inline 49 times.
+- `awesomeness/no-class-assertions-in-tests`: Only test files assert on rendered output; the test override turns it on.
 - `react-doctor/async-await-in-loop`: Off, like core `no-await-in-loop`: the awaits it flags are sequential on purpose (one transaction connection, a request limiter, a hardware transport that takes one exchange at a time). Measured across the fleet it carried 58 reasoned suppressions in 9 repos.
 
 <!-- disabled:end -->
@@ -8102,6 +8105,98 @@ const userId = value as UserId;
 
 First-party rules that ship with this config.
 
+### awesomeness/no-async-array-callback
+
+Disallow an `async` function as the callback of an array method that does not await it. `forEach` is always reported, and so are `filter`, `some`, `every`, `find`, `findIndex`, `findLast`, `findLastIndex`, `flatMap`, `sort` and `toSorted`. `reduce` and `reduceRight` are reported unless the callback awaits its accumulator, which is how a reduce runs promises in sequence. `map` is reported unless its promises are collected: the call sits inside the arguments of `Promise.all`, `Promise.allSettled`, `Promise.any` or `Promise.race` (directly, spread into the array, at the end of a chain, or returned from a synchronous `flatMap` callback), it is what `for await` iterates, or it is assigned to a variable that one of those takes. A `map` that is returned or passed to any other function is reported. The rule runs without types, so it matches the method name on any receiver. It applies in test files too. Severity: `warn`. An array method does not await its callback: `forEach` drops the promise, `filter` and `some` read it as true, and a `map` outside `Promise.all` leaves every rejection unhandled. Warn, not error: the receiver's type is unknown, so a stream's `map` is reported too.
+
+```ts
+// bad
+items.forEach(async (item) => {
+  await save(item);
+});
+
+const visible = items.filter(async (item) => canSee(item));
+
+items.map(async (item) => save(item));
+
+// good
+for (const item of items) {
+  await save(item);
+}
+
+const saved = await Promise.all(items.map(async (item) => save(item)));
+```
+
+### awesomeness/no-class-assertions-in-tests
+
+Disallow assertions on class names in test files: `toHaveClass`, `toHaveAttribute("class", …)`, and `className`, `classList` or `getAttribute("class")` read inside `expect`. A class the test passed to the component itself, a class on `<html>` or `<body>`, and the `allow` patterns are exempt. `allow` replaces the default list: `print:.*`, `(?:.+:)?sr-only`, `motion-(?:reduce|safe):.*`, `ph-no-capture`. Severity: `warn`. A class token is styling: the assertion breaks on a restyle and passes on broken behaviour. Allowed where the class is the behaviour: `print:*`, `motion-reduce:*`, `sr-only`, `ph-no-capture`, a class on `<html>` or `<body>`, and a class the test passed in itself.
+
+```tsx
+// bad
+expect(screen.getByText("Declined")).toHaveClass("text-destructive");
+expect(dialog.classList.contains("max-w-sm")).toBe(false);
+
+// good
+expect(screen.getByRole("alert")).toHaveTextContent("Declined");
+expect(screen.getByRole("dialog")).toHaveAccessibleName("Photo gallery");
+expect(footer).toHaveClass("print:table-footer-group");
+```
+
+### awesomeness/no-compat-shims
+
+Disallow backward-compatibility layers: a `@deprecated` JSDoc tag, a comment that marks a compatibility path (backward compatibility, a legacy alias or export, an old name, a re-export that keeps importers unchanged), and an exported alias of a renamed symbol whose comment says so. An export with no such comment is not reported. A `shortcut:` comment is exempt. Severity: `warn`. A deprecated symbol, an alias for a renamed one or a re-export that spares the importers keeps the obsolete path alive next to its replacement. Warn, not error: a published library can owe its users one.
+
+```ts
+// bad
+/** @deprecated Use createClient. */
+export const makeClient = createClient;
+
+// Re-exported here so the web importers stay unchanged.
+export { payoutClient } from "@repo/wallet-client/bank";
+
+// good
+export { createClient };
+```
+
+### awesomeness/no-invisible-unicode
+
+Disallow characters that do not show, or that reorder the text around them, anywhere in a file: bidi controls (U+202A to U+202E, U+2066 to U+2069, U+200E, U+200F, U+061C), zero-width and joiner characters (U+200B, U+200C, U+200D, U+2060, U+FEFF, U+180E, U+00AD), invisible operators (U+2061 to U+2064), deprecated format characters (U+206A to U+206F), the tag block (U+E0000 to U+E007F) and variation selectors (U+FE00 to U+FE0F, U+E0100 to U+E01EF). Each line gets one report that names its code points. Left alone: a byte order mark that opens the file, a joiner between two emoji, a joiner or non-joiner between letters of Arabic or an Indic script, a variation selector directly after an emoji, a non-ASCII symbol or a Han ideograph, a keycap, and a flag built from tag characters. A zero width space or a byte order mark in a comment or between tokens is left to `no-irregular-whitespace`, which already reports it there. There is no autofix, since deleting the character can change a string at runtime. Severity: `warn`. A bidi control reorders what a reviewer sees and a zero-width character hides in an identifier or a string, so the code that runs differs from the code that was read. Warn, not error: text in a script that needs one should say so with an escape, and that edit takes a release.
+
+```ts
+// bad: a raw U+FEFF sits between the quotes, and nothing shows it
+const BOM = "";
+
+// good
+const BOM = "\uFEFF";
+const label = "pay\u{200B}ment";
+```
+
+### awesomeness/no-narrative-comments
+
+Disallow comments that narrate the code instead of explaining it: a short capitalised label alone in a JSX expression (`{/* Hero */}`), a step marker above a statement (`// 1.`, `// Step 2`, `// First,`, `// Then`), a comment made of the next line's own identifiers, and change history (`previously`, `used to … now`, `moved from`, `ported from`, `changed in PR`). A comment that gives a reason, JSDoc blocks, license headers, lint directives and `shortcut:` comments are exempt. Severity: `warn`. A comment that labels, sequences, restates or dates the code goes stale while the code stays right. Warn, not error: the match is a heuristic.
+
+```tsx
+// bad
+// 1. Fetch the user
+const user = getUser();
+
+// A typo used to coerce to 1; it now fails parsing.
+const hops = parseHops(env);
+
+{
+  /* Hero */
+}
+<section>…</section>;
+
+// good
+const user = getUser();
+
+// A typo fails parsing, so the process cannot boot trusting the wrong hop.
+const hops = parseHops(env);
+
+<Hero />;
+```
+
 ### awesomeness/no-novel-comments
 
 Disallow block comments or contiguous runs of line comments longer than 5 lines. Directive comments (`eslint-`, `oxlint-`, `@ts-`, and similar) and license headers are exempt. Severity: `warn`. Comments longer than 5 lines narrate instead of inform. Warn, not error: length is a proxy for narration, and after a comment sweep the long survivors are the load-bearing ones (external-system behavior, e2e helper contracts). Blocking a build on prose is the wrong trade; the warning still surfaces every one of them.
@@ -8121,6 +8216,55 @@ const activeEmails = (users: Array<User>) => dedupe(sortedEmails(users));
 const activeEmails = (users: Array<User>) => dedupe(sortedEmails(users));
 ```
 
+### awesomeness/no-silent-catch
+
+Disallow a `catch` clause or a `.catch()` handler that swallows the error. Three shapes are reported: a body that does nothing (a comment that only says `ignore` or `no-op`, `void 0`, `void error`, a bare `return` or `continue`, or `.catch(() => {})`), a body that only calls `console`, `log` or a `logger`, and a body that returns a placeholder (`null`, `undefined`, a literal, `[]`, `{}`), with or without a comment. A body that throws, calls any other function, assigns, or returns a named value or the error is not reported. Also left alone: an empty catch with no comment, which `no-empty` reports; an empty catch, a bare `return` or a `continue` whose comment gives the reason; any catch with a `shortcut:` comment inside; a `try` that awaits nothing and calls a parser, a decoder or web storage (`JSON.parse`, `new URL`, `decodeURIComponent`, `parse*`, `decode*`, `localStorage`, `getItem`); a `try` that ends by returning one literal while the catch returns another (`return true` and `return false`), and `.then(() => true).catch(() => false)`; and `.catch` directly on `.json()`, `.text()` or `.formData()`. Off in test files. Severity: `warn`. A catch that is empty, only logs or returns a placeholder makes a failure read as success to the caller. Warn, not error: a best-effort call is a real thing, and the rule cannot tell one from a swallowed bug.
+
+```ts
+// bad
+try {
+  return await loadUser(id);
+} catch (error) {
+  console.error(error);
+
+  return null;
+}
+
+await sendReceipt(order).catch(() => undefined);
+
+// good
+try {
+  return await loadUser(id);
+} catch (error) {
+  throw new Error(`User ${id} did not load.`, { cause: error });
+}
+
+try {
+  await navigator.share({ url });
+} catch {
+  // Cancelled or refused: the copy button stays right there.
+}
+
+const body: unknown = await response.json().catch(() => null);
+```
+
+### awesomeness/no-undeclared-import
+
+Disallow importing a package that the nearest `package.json` does not list under `dependencies`, `devDependencies`, `peerDependencies` or `optionalDependencies`. It checks `import`, `export … from`, `import()` and `require()` with a string, `import x = require()` and `import("x")` types, and takes the package name from the specifier (`@scope/pkg/sub` is `@scope/pkg`). The nearest manifest decides alone: a package only the workspace root declares is reported in an app or a package below it, and a root-level file answers to the root manifest. A `package.json` with no `name` and no dependencies, such as one that only sets `"type"`, is skipped. Any version counts, `workspace:*` and `catalog:` included, and so does the package's own name. Never reported, because they are not packages: relative and absolute paths, `#imports`, Node builtins with or without `node:`, `bun`, any `scheme:` specifier (`bun:test`, `cloudflare:workers`, `virtual:…`, `astro:content`), a specifier that cannot be a package name (`@/x`, `~/x`, `$lib/x`), a tsconfig `paths` alias and a bare path under `baseUrl`. The tsconfig is the nearest `tsconfig*.json` or `jsconfig*.json`, read through comments, trailing commas and relative `extends`. A type-only import, or any import in a `.d.ts` file, is also satisfied by `@types/<name>`; a value import is not. Nothing is resolved or installed: the rule reads manifests and caches them per directory. Severity: `warn`. A package the nearest `package.json` does not declare resolves only because another workspace package hoists it, and breaks on an isolated install. Warn, not error: an alias a bundler defines outside tsconfig looks the same.
+
+```ts
+// packages/ui/package.json declares react; tsdown is only in the root package.json
+
+// bad
+import { defineConfig } from "tsdown";
+import { createRoot } from "react-dom/client";
+
+// good
+import { useState } from "react";
+import type { Node } from "estree"; // @types/estree is declared
+import { Button } from "@/components/button";
+```
+
 ### awesomeness/require-disable-reason
 
 Require a `-- reason` on every `oxlint-disable` and `eslint-disable` directive, the lint counterpart of `@typescript-eslint/ban-ts-comment` requiring a description on `@ts-expect-error`. Without a reason, a reviewer cannot tell a considered exception from a silenced bug. Severity: `warn`. shortcut: warn while the managed repos still carry unexplained directives, promote to error once they are clean.
@@ -8133,6 +8277,23 @@ console.log(report);
 // good
 // oxlint-disable-next-line no-console -- the CLI prints its report to stdout
 console.log(report);
+```
+
+### awesomeness/require-shortcut-format
+
+Require a stopgap comment to be written as `shortcut: <the limit>, <when to upgrade>`. Reports stopgap wording outside that form (`for now`, `temporary fix`, `workaround`, `hack`, `quick fix`, `stopgap`, `placeholder implementation`, `until the migration lands`) and a `shortcut:` comment with no upgrade condition after a comma or semicolon. Complements `no-warning-comments`, which bans `todo` and `fixme`. Severity: `warn`. An unfinished path with no stated limit and no upgrade condition never gets finished. Warn, not error: the match is a heuristic.
+
+```ts
+// bad
+// Hardcoded for now.
+const PAGE_SIZE = 20;
+
+// shortcut: one request per row
+const rows = await Promise.all(visible.map(load));
+
+// good
+// shortcut: one request per row on screen (20 at most), batch them when the page size grows.
+const rows = await Promise.all(visible.map(load));
 ```
 
 ## React Doctor Rules
