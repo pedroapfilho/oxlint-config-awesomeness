@@ -46,6 +46,10 @@
       "types": "./dist/shadcn.d.ts",
       "default": "./dist/shadcn.js"
     },
+    "./systomic": {
+      "types": "./dist/systomic.d.ts",
+      "default": "./dist/systomic.js"
+    },
     "./template": "./bin/template.ts",
     "./typescript6": {
       "types": "./dist/typescript6.d.ts",
@@ -99,6 +103,7 @@
     "oxfmt": "^0.70.0",
     "oxlint": "^1.94.0",
     "oxlint-plugin-react-doctor": "^0.9.14",
+    "systomic": "0.4.0",
     "tsrs": "0.25.0-ts7.1.0-beta",
     "typescript": "^7.0.2",
     "vite": "^8.3.8",
@@ -115,11 +120,15 @@
     "eslint-plugin-perfectionist": "^5.10.1",
     "oxlint": "^1.94.0",
     "oxlint-plugin-react-doctor": "^0.9.13",
+    "systomic": ">=0.4.0 <0.5.0",
     "tsrs": ">=0.25.0-ts7.1.0-beta <8.0.0",
     "typescript": ">=7.0.0 <8.0.0"
   },
   "peerDependenciesMeta": {
     "@shadcn/lint": {
+      "optional": true
+    },
+    "systomic": {
       "optional": true
     },
     "@typescript-eslint/parser": {
