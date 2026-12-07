@@ -1,5 +1,11 @@
 # oxlint-config-awesomeness
 
+## 5.2.0
+
+### Minor Changes
+
+- 5b4cf4f: Add the `oxlint-config-awesomeness/systomic` preset. It registers the `systomic` plugin, an optional peer dependency, and enables 17 of its 25 interaction and motion rules at upstream severities. Opt in with `extends: [awesomeness, systomic]`.
+
 ## 5.1.0
 
 ### Minor Changes
