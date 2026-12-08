@@ -44,7 +44,9 @@ const systomic: OxlintConfig = defineConfig({
     // Off: its -2% to 0% range rejects Tailwind's own `tracking-tight` and `tracking-wide`.
     "systomic/letter-spacing": "off",
     "systomic/max-blur": "warn",
-    "systomic/no-conditional-exit-content": "warn",
+    // The shadcn collapsible closes with no exit animation, so its content has
+    // nothing to outlast.
+    "systomic/no-conditional-exit-content": ["warn", { ignoreComponents: ["CollapsibleContent"] }],
     "systomic/no-conditional-overlay": "error",
     "systomic/no-hardcoded-values": "warn",
     "systomic/origin-aware-scale": "error",
