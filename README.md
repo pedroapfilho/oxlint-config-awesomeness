@@ -163,6 +163,22 @@ export default defineConfig({
 
 `systomic` is an optional peer dependency, so projects that skip the preset never load it. `src/systomic.ts` gives the reason for each rule the preset turns off; set one back to `warn` to opt in.
 
+`systomic/concentric-radius` and `systomic/no-hardcoded-values` measure `rounded-*` classes with Tailwind's default radius scale, and neither reads your theme. A theme that redefines the scale needs its values in px on both rules, or the first reports corners that are concentric and the second autofixes `rounded-[8px]` to a class with another radius. The preset leaves this to each project because the scale follows the theme's `--radius`. For shadcn's `--radius: 0.625rem`:
+
+```ts
+const radii = { sm: 6, md: 8, lg: 10, xl: 14 };
+
+export default defineConfig({
+  extends: [awesomeness, systomic],
+  rules: {
+    "systomic/concentric-radius": ["warn", { radii }],
+    "systomic/no-hardcoded-values": ["warn", { radii }],
+  },
+});
+```
+
+List every `--radius-*` step the theme sets, `2xl` to `4xl` included; the steps you leave out keep Tailwind's values.
+
 ### Astro templates
 
 oxlint lints the frontmatter of an `.astro` file and never reads its template, so the shadcn preset does not see the classes written there. `lint-astro` runs the preset over every tracked `.astro` file through ESLint. It adds one rule of its own, `astro/verifiable-attributes`, which rejects a string `style` attribute and `class:list`, because the preset can check neither.

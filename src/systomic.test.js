@@ -31,6 +31,13 @@ describe("oxlint-config-awesomeness/systomic", () => {
     ]);
   });
 
+  it("skips the shadcn collapsible, which has no exit animation", () => {
+    expect(systomic.rules["systomic/no-conditional-exit-content"]).toEqual([
+      "warn",
+      { ignoreComponents: ["CollapsibleContent"] },
+    ]);
+  });
+
   it("stays out of the base config, so repos without it need no plugin", () => {
     expect(config.jsPlugins).not.toContain("systomic");
   });
