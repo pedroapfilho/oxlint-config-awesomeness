@@ -14,6 +14,12 @@ const systomic: OxlintConfig = defineConfig({
       files: ["**/components/ui/**", "**/ui/src/components/**"],
       rules: {
         "systomic/focus-visible": "off",
+        // Reads `modal`-gated overlays as open-state gated, and the primitives
+        // are hash-locked copies a repo cannot edit.
+        "systomic/no-conditional-overlay": "off",
+        // Reads only the call site, so it misses the transform origin a wrapped
+        // popup already sets.
+        "systomic/origin-aware-scale": "off",
       },
     },
   ],

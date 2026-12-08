@@ -18,11 +18,15 @@ describe("oxlint-config-awesomeness/systomic", () => {
     expect(Object.keys(systomic.rules).toSorted()).toEqual(shipped.toSorted());
   });
 
-  it("leaves focus styles alone in primitive directories, where they are the hover highlight", () => {
+  it("turns off the rules that misread shadcn primitives in primitive directories", () => {
     expect(systomic.overrides).toEqual([
       {
         files: ["**/components/ui/**", "**/ui/src/components/**"],
-        rules: { "systomic/focus-visible": "off" },
+        rules: {
+          "systomic/focus-visible": "off",
+          "systomic/no-conditional-overlay": "off",
+          "systomic/origin-aware-scale": "off",
+        },
       },
     ]);
   });
