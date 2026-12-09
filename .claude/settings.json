@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if command -v standy >/dev/null; then standy check --changed --stop-hook || exit 1; fi",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}
