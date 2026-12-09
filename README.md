@@ -179,6 +179,33 @@ export default defineConfig({
 
 List every `--radius-*` step the theme sets, `2xl` to `4xl` included; the steps you leave out keep Tailwind's values.
 
+### Design-system structure rules
+
+Projects on the design-system preset can add [`outtrue`](https://github.com/jakubkrehel/outtrue), which the preset registers as `design-system` and runs with 21 of its 23 rules as errors. It covers what `@shadcn/lint` does not: the `!` modifier, `w-4 h-4` where `size-4` fits, `dark:` colors at the call site, selectors that reach inside a primitive, a raw `<button>` where a primitive exists, a library the design system wraps imported outside it, imports that go up a layer or across product surfaces, and primitives with open `variant` types or boolean variants. It also reports every `className` built with a template literal, where `shadcn/require-static-classes` lets most through.
+
+```
+npm install -D outtrue
+```
+
+```ts
+import awesomeness from "oxlint-config-awesomeness";
+import outtrue from "oxlint-config-awesomeness/outtrue";
+import shadcn from "oxlint-config-awesomeness/shadcn";
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  extends: [awesomeness, shadcn, outtrue],
+  settings: {
+    // The import prefix of the UI package, or a folder such as "src/components/ui".
+    "design-system": { primitives: "@acme/ui/components" },
+  },
+});
+```
+
+`outtrue` is an optional peer dependency, so projects that skip the preset never load it. Set `primitives` or the rules that tell primitives apart report nothing; a project with no `src` folder also sets `alias` to `{ "@/": "" }`. The two rules the preset turns off have their reason in `src/outtrue.ts`: `layout-only-classname` repeats `shadcn/no-restyle`, and `index-in-sync` wants a hand-kept index of the primitives.
+
+`complete-composition` and `no-deprecated` report nothing until you redefine them with your own `parts` or `components`. With `primitives` set to an import prefix, `no-rebuilt-primitives` and `no-duplicate-primitives` cannot read the folder and stay quiet; give `no-rebuilt-primitives` its `elements` to turn it on. To adopt the preset in a codebase that already breaks the rules, run `oxlint --fix` and record the rest in a [baseline](https://github.com/jakubkrehel/outtrue/blob/main/OPTIONS.md#existing-codebases).
+
 ### Astro templates
 
 oxlint lints the frontmatter of an `.astro` file and never reads its template, so the shadcn preset does not see the classes written there. `lint-astro` runs the preset over every tracked `.astro` file through ESLint. It adds one rule of its own, `astro/verifiable-attributes`, which rejects a string `style` attribute and `class:list`, because the preset can check neither.

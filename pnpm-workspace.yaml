@@ -18,6 +18,9 @@ peerDependencyRules:
 minimumReleaseAge: 180
 trustPolicy: no-downgrade
 trustPolicyExclude:
+  # 0.1.1 was a staged publish; every release since 0.2.0 comes from one
+  # GitHub Actions trusted publisher with provenance, which pnpm ranks lower.
+  - outtrue@0.7.0
   - tsrs@0.25.0-ts7.1.0-beta
 
 # pnpm's release-age gate would otherwise block installing a fleet package the
