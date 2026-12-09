@@ -24,7 +24,8 @@ coverage/
 .idea/
 
 # claude code local
-.claude/
+.claude/settings.local.json
+.claude/worktrees/
 agents
 
 # CI selection and execution reports
