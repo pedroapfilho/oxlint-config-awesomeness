@@ -42,6 +42,10 @@
       "default": "./dist/astro.js"
     },
     "./awesomeness": "./dist/awesomeness.js",
+    "./outtrue": {
+      "types": "./dist/outtrue.d.ts",
+      "default": "./dist/outtrue.js"
+    },
     "./shadcn": {
       "types": "./dist/shadcn.d.ts",
       "default": "./dist/shadcn.js"
@@ -100,6 +104,7 @@
     "fallow": "^3.54.0",
     "husky": "^9.1.7",
     "lint-staged": "^17.5.1",
+    "outtrue": "0.7.0",
     "oxfmt": "^0.70.0",
     "oxlint": "^1.94.0",
     "oxlint-plugin-react-doctor": "^0.9.14",
@@ -118,6 +123,7 @@
     "eslint": "^10.0.0",
     "eslint-plugin-no-only-tests": "^3.4.0",
     "eslint-plugin-perfectionist": "^5.10.1",
+    "outtrue": ">=0.7.0 <0.8.0",
     "oxlint": "^1.94.0",
     "oxlint-plugin-react-doctor": "^0.9.13",
     "systomic": ">=0.4.0 <0.5.0",
@@ -126,6 +132,9 @@
   },
   "peerDependenciesMeta": {
     "@shadcn/lint": {
+      "optional": true
+    },
+    "outtrue": {
       "optional": true
     },
     "systomic": {
