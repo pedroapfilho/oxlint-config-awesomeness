@@ -1,6 +1,6 @@
 {
   "name": "oxlint-config-awesomeness",
-  "version": "5.3.2",
+  "version": "5.4.0",
   "description": "Oxlint config with sensible defaults.",
   "keywords": [
     "autofix",
