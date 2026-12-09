@@ -1,5 +1,11 @@
 # oxlint-config-awesomeness
 
+## 5.4.0
+
+### Minor Changes
+
+- 8174c7a: Add the `oxlint-config-awesomeness/outtrue` preset, which registers `outtrue` as an optional peer and runs 21 of its 23 design-system rules as errors next to the shadcn preset.
+
 ## 5.3.2
 
 ### Patch Changes
